@@ -2,7 +2,8 @@ import Link from "next/link"
 import { ReactNode } from "react"
 
 import Menu from "@/components/web/Menu"
-import { ADRESA, FIRMA } from "@/lib/firma"
+import Znacka from "@/components/web/Znacka"
+import { ADRESA } from "@/lib/firma"
 
 const ODKAZY = [
     { href: "/", text: "Showroom" },
@@ -16,7 +17,7 @@ export function Ramec({ aktivni, children }: { aktivni?: string; children: React
         <div className="flex min-h-dvh flex-col bg-paper text-ink">
             <header className="flex items-center justify-between gap-4 border-b-[1.5px] border-ink px-4 py-2 md:px-16 md:py-3.5">
                 <Link href="/" className="whitespace-nowrap font-display text-[14px] font-black uppercase tracking-[-0.02em] md:text-[19px]">
-                    {FIRMA.znacka}
+                    <Znacka />
                 </Link>
                 <div className="flex items-center gap-9">
                     <nav aria-label="Hlavní" className="hidden items-center gap-9 md:flex">
@@ -39,7 +40,7 @@ export function Ramec({ aktivni, children }: { aktivni?: string; children: React
             <main className="flex-1">{children}</main>
             <footer className="flex flex-col gap-6 bg-ink px-4 py-8 text-on-ink md:flex-row md:items-start md:justify-between md:gap-12 md:px-16 md:py-11">
                 <div className="flex flex-col gap-2">
-                    <p className="font-display text-[17px] font-black uppercase tracking-[-0.02em]">{FIRMA.znacka}</p>
+                    <p className="font-display text-[17px] font-black uppercase tracking-[-0.02em]"><Znacka /></p>
                     <p className="text-[15px] text-on-ink-2">{ADRESA}</p>
                 </div>
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
@@ -52,7 +53,7 @@ export function Ramec({ aktivni, children }: { aktivni?: string; children: React
                     <Link href="/zpracovani-osobnich-udaju" className="font-mono text-[13px] uppercase hover:underline">
                         Zpracování osobních údajů
                     </Link>
-                    <p className="font-mono text-xs text-on-ink-2">© 2026 {FIRMA.znacka}</p>
+                    <p className="font-mono text-xs text-on-ink-2">© 2026 <Znacka /></p>
                 </div>
             </footer>
         </div>

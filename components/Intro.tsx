@@ -42,7 +42,7 @@ export default function Intro() {
                         <span style={poradi(1)} className="intro-radek block">Toyota</span>
                     </span>
                     <span className="-mt-[0.14em] block overflow-hidden pb-[0.04em] pt-[0.14em]">
-                        <span style={poradi(2)} className="intro-radek block">Vysočina.cz</span>
+                        <span style={poradi(2)} className="intro-radek block normal-case">Vysočina.cz</span>
                     </span>
                 </h1>
 

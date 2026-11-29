@@ -4,28 +4,32 @@ import { useEffect, useRef, useState } from "react"
 
 import { konecPruletu } from "@/components/ScrollVideo"
 
-// Průvodkyně Petra (Figma „Animace · … s průvodkyní Petrou“ 363:1245 / 363:2704). Klipy v public/video/petra
-// generuje petra_web.py: nahoře barva (premultiplied), dole alfa, za větou klidová smyčka. Průhlednost
+// Průvodce (Tomáš – vymyšlená postava, dřív Petra; Figma „Animace · … s průvodkyní Petrou“ 363:1245 / 363:2704). Klipy v public/video/<SLOZKA>
+// generuje ~/Desktop/spinar-showroom/pruvodce/tomas_web.py: nahoře barva (premultiplied), dole alfa, za větou klidová smyčka. Průhlednost
 // skládá WebGL, protože VP9 alfu neumí Safari a HEVC alfu ostatní prohlížeče.
 export type Scena = 1 | 2 | 3 | 4 | 5 | 6
+// kdo provádí: složka s klipy a jméno v bublině (výměna průvodce = nové klipy + tyto konstanty + KLIPY)
+const SLOZKA = "tomas"
+const JMENO = "Tomáš"
+const ROLE = "průvodce"
 type Klip = { soubor: string; veta: number; radky: string[]; strana: "vlevo" | "vpravo" | "stred" }
 
 const KLIPY: Record<Scena, Klip> = {
-    1: { soubor: "1", veta: 3.62, radky: ["Dobrý den, jsem Petra!", "Provedu vás naším showroomem."], strana: "vlevo" },
-    2: { soubor: "2", veta: 2.58, radky: ["Vpravo najdete celou", "nabídku našich vozů."], strana: "vlevo" },
-    3: { soubor: "3", veta: 1.79, radky: ["Vyberte si model,", "třeba RAV4."], strana: "vpravo" },
-    4: { soubor: "4", veta: 1.54, radky: ["Teď už jen zvolit verzi."], strana: "vpravo" },
-    5: { soubor: "5", veta: 2.25, radky: ["Krásná volba!", "Stačí ji poptat."], strana: "vpravo" },
-    6: { soubor: "6", veta: 2.83, radky: ["Vyplňte kontakt", "a já se vám ozvu."], strana: "stred" },
+    1: { soubor: "1", veta: 3.21, radky: ["Dobrý den, jsem Tomáš!", "Provedu vás naším showroomem."], strana: "vlevo" },
+    2: { soubor: "2", veta: 2.0, radky: ["Vpravo najdete celou", "nabídku našich vozů."], strana: "vlevo" },
+    3: { soubor: "3", veta: 2.0, radky: ["Vyberte si model,", "třeba RAV4."], strana: "vpravo" },
+    4: { soubor: "4", veta: 1.29, radky: ["Teď už jen zvolit verzi."], strana: "vpravo" },
+    5: { soubor: "5", veta: 1.92, radky: ["Krásná volba!", "Stačí ji poptat."], strana: "vpravo" },
+    6: { soubor: "6", veta: 1.88, radky: ["Vyplňte kontakt", "a já se vám ozvu."], strana: "stred" },
 }
 // na mobilu je nabídka dole, ne vpravo
-const KLIP_2_MOBIL: Klip = { soubor: "2m", veta: 1.92, radky: ["Najdete tu celou", "nabídku našich vozů."], strana: "vlevo" }
+const KLIP_2_MOBIL: Klip = { soubor: "2m", veta: 1.71, radky: ["Najdete celou nabídku", "našich vozů."], strana: "vlevo" }
 
 // Jak dlouho po větě zůstane (s). V nabídce vozů na šířku má volné místo, jinde by překážela obsahu.
 const DOZNENI = 2.5
 // Celá postava, když je na ni místo; jinak kulatý avatar s bublinou
 const POSTAVA = "(min-width: 768px) and (min-height: 600px)"
-const ULOZIT = { skryta: "petra-skryta", zvuk: "petra-zvuk" }
+const ULOZIT = { skryta: "pruvodce-skryty", zvuk: "pruvodce-zvuk" }
 
 const cti = (k: string) => {
     try {
@@ -40,7 +44,7 @@ const zapis = (k: string, v: boolean) => {
     } catch {}
 }
 
-export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Exclude<Scena, 1>; onPobidka: (ano: boolean) => void }) {
+export default function Pruvodce({ scena: zNabidky, onPobidka }: { scena: Exclude<Scena, 1>; onPobidka: (ano: boolean) => void }) {
     const [oblast, setOblast] = useState<"uvod" | "prulet" | "nabidka">("uvod")
     const [postava, setPostava] = useState<boolean | null>(null)
     const [skryta, setSkryta] = useState(true)
@@ -93,7 +97,7 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
     const aktivni = !skryta && postava !== null
     const klip = hraje === 2 && !postava ? KLIP_2_MOBIL : hraje ? KLIPY[hraje] : null
 
-    // Po větě „Stačí ji poptat.“ se rozzáří tlačítko Poptat (u skryté Petry hned po výběru vozu)
+    // Po větě „Stačí ji poptat.“ se rozzáří tlačítko Poptat (u skrytého průvodce hned po výběru vozu)
     const pobidka = scena === 5 && (skryta || (hraje === 5 && !mluvi))
     useEffect(() => onPobidka(pobidka), [onPobidka, pobidka])
 
@@ -117,7 +121,7 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
                 setViditelna(true)
                 setMluvi(true)
             },
-            // panely přijíždějí 700 ms, Petra až po nich; odchod hned
+            // panely přijíždějí 700 ms, průvodce až po nich; odchod hned
             scena === null ? 0 : scena === 1 ? 150 : 650,
         )
         if (viditelna && hraje !== 1) setTimeout(() => setViditelna(false), 0)
@@ -149,7 +153,7 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
             }
             snimek = requestAnimationFrame(smycka)
         }
-        v.src = `/video/petra/${klip.soubor}.mp4`
+        v.src = `/video/${SLOZKA}/${klip.soubor}.mp4`
         v.muted = !zvukRef.current
         v.onerror = () => setBezVidea(true)
         v.play().then(
@@ -204,7 +208,7 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
     useEffect(() => {
         if (!blokovan || !zvuk) return
         const odblokuj = (e: Event) => {
-            if ((e.target as Element | null)?.closest?.("[data-petra]")) return
+            if ((e.target as Element | null)?.closest?.("[data-pruvodce]")) return
             pustNahlas(mluvi)
         }
         window.addEventListener("click", odblokuj)
@@ -230,7 +234,7 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
         setHraje(null)
         zapis(ULOZIT.skryta, true)
     }
-    // zavřenou Petru jde vrátit; promluví aktuální scénu
+    // zavřeného průvodce jde vrátit; promluví aktuální scénu
     const ukaz = () => {
         setSkryta(false)
         zapis(ULOZIT.skryta, false)
@@ -241,16 +245,16 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
         <>
             {(bezVidea || klid) && (
                 // eslint-disable-next-line @next/next/no-img-element -- malá statická záloha
-                <img src="/video/petra/petra.webp" alt="" className="absolute inset-0 size-full" />
+                <img src={`/video/${SLOZKA}/${SLOZKA}.webp`} alt="" className="absolute inset-0 size-full" />
             )}
             <canvas ref={canvas} width={450} height={624} className="absolute inset-0 size-full" />
         </>
     )
     const bublina = klip && (
-        <div data-petra className={`pointer-events-auto relative w-max rounded-[18px] bg-white text-ink shadow-[0_12px_32px_rgb(0_0_0/0.22)] ${postava ? "px-5 py-3.5" : "py-3 pl-10 pr-4"}`}>
+        <div data-pruvodce className={`pointer-events-auto relative w-max rounded-[18px] bg-white text-ink shadow-[0_12px_32px_rgb(0_0_0/0.22)] ${postava ? "px-5 py-3.5" : "py-3 pl-10 pr-4"}`}>
             <p className="flex items-center gap-1.5 pr-16 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
                 <span aria-hidden className="size-2 rounded-full bg-red" />
-                Petra · průvodkyně
+                {JMENO} · {ROLE}
             </p>
             <p className="mt-1 font-body text-[16px] font-bold leading-[1.3] md:text-xl">
                 {klip.radky.map((r) => (
@@ -260,10 +264,10 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
                 ))}
             </p>
             <div className="absolute right-1 top-0.5 flex">
-                <button onClick={prepniZvuk} aria-pressed={hlas} aria-label={hlas ? "Vypnout hlas Petry" : "Zapnout hlas Petry"} className="flex size-9 items-center justify-center text-ink-2 hover:text-ink">
+                <button onClick={prepniZvuk} aria-pressed={hlas} aria-label={hlas ? "Vypnout hlas průvodce" : "Zapnout hlas průvodce"} className="flex size-9 items-center justify-center text-ink-2 hover:text-ink">
                     <IkonaZvuku zapnuto={hlas} />
                 </button>
-                <button onClick={schovej} aria-label="Skrýt průvodkyni" className="flex size-9 items-center justify-center font-mono text-lg text-ink-2 hover:text-ink">
+                <button onClick={schovej} aria-label="Skrýt průvodce" className="flex size-9 items-center justify-center font-mono text-lg text-ink-2 hover:text-ink">
                     ×
                 </button>
             </div>
@@ -291,23 +295,23 @@ export default function Pruvodkyne({ scena: zNabidky, onPobidka }: { scena: Excl
                     >
                         <div className="ml-10 mt-2.5">{bublina}</div>
                         <div className="absolute left-0 top-0 size-[68px] overflow-hidden rounded-full border-[3px] border-red bg-[radial-gradient(#fff,#d4d4d1)] shadow-[0_8px_18px_rgb(0_0_0/0.3)]">
-                            {/* výřez hlavy: v klipu 1080×1500 čtverec 700 px od (245; 40) */}
-                            <div className="absolute -left-[21.7px] -top-[3.5px] h-[132.9px] w-[95.7px]">{obraz}</div>
+                            {/* výřez hlavy: v klipu 1080×1500 čtverec 624 px od (252; 0) */}
+                            <div className="absolute -left-[25px] top-0 h-[148.8px] w-[107.3px]">{obraz}</div>
                         </div>
                     </div>
                 ))}
             {skryta && oblast === "nabidka" && (
                 <button
                     onClick={ukaz}
-                    aria-label="Zobrazit průvodkyni Petru"
+                    aria-label="Zobrazit průvodce"
                     className="pointer-events-auto absolute left-4 top-4 size-11 overflow-hidden rounded-full border-2 border-red bg-[radial-gradient(#fff,#d4d4d1)] shadow-[0_6px_14px_rgb(0_0_0/0.25)] transition-transform hover:scale-105"
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element -- malá statická ikona */}
-                    <img src="/video/petra/petra.webp" alt="" className="absolute -left-[14px] -top-[2px] h-[86px] w-[62px] max-w-none" />
+                    <img src={`/video/${SLOZKA}/${SLOZKA}.webp`} alt="" className="absolute -left-[16.2px] top-0 h-[96px] w-[69.2px] max-w-none" />
                 </button>
             )}
             <p aria-live="polite" className="sr-only">
-                {viditelna && klip ? `Petra: ${klip.radky.join(" ")}` : ""}
+                {viditelna && klip ? `${JMENO}: ${klip.radky.join(" ")}` : ""}
             </p>
         </div>
     )

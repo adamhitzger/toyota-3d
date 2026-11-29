@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 
+import Znacka from "@/components/web/Znacka"
 import { ADRESA, FIRMA } from "@/lib/firma"
 
 const ODKAZY = [
@@ -77,7 +78,7 @@ export default function Menu({ className = "" }: { className?: string }) {
                         onClick={() => setOtevreno(false)}
                         className="whitespace-nowrap font-display text-[14px] font-black uppercase tracking-[-0.02em] md:text-[19px]"
                     >
-                        {FIRMA.znacka}
+                        <Znacka />
                     </Link>
                     <button
                         ref={zavrit}

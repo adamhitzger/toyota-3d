@@ -71,6 +71,40 @@ export const vuz = defineType({
       of: [defineArrayMember({type: 'variantaVozu'})],
       validation: (rule) => rule.required().min(1),
     }),
+    defineField({
+      name: 'popis',
+      description: 'Zobrazí se vedle auta na koberci.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'block',
+          styles: [
+            {title: 'Odstavec', value: 'normal'},
+            {title: 'Nadpis', value: 'h3'},
+          ],
+          lists: [{title: 'Odrážky', value: 'bullet'}],
+          marks: {
+            decorators: [
+              {title: 'Tučně', value: 'strong'},
+              {title: 'Kurzíva', value: 'em'},
+            ],
+            annotations: [],
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'video',
+      description: 'Na webu se u vozu zobrazí tlačítko „Video“, které ho přehraje v okně.',
+      type: 'file',
+      options: {accept: 'video/*'},
+    }),
+    defineField({
+      name: 'motorizace',
+      description: 'Pohon náprav s cenou, spotřebou a emisemi (WLTP).',
+      type: 'array',
+      of: [defineArrayMember({type: 'motorizace'})],
+    }),
   ],
   orderings: [
     {title: 'Cena od nejnižší', name: 'cenaAsc', by: [{field: 'cenaOd', direction: 'asc'}]},

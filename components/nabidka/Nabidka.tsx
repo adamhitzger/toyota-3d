@@ -10,8 +10,9 @@ import type { Nabidka as Data } from "@/sanity/lib/nabidka"
 
 import OvladaniVozu, { VyberPohonu } from "./OvladaniVozu"
 import PanelNabidka from "./PanelNabidka"
+import PopisVozu from "./PopisVozu"
 import Poptavka from "./Poptavka"
-import Pruvodkyne from "./Pruvodkyne"
+import Pruvodce from "./Pruvodce"
 import SeznamVozu from "./SeznamVozu"
 import { cena, maPohon, pohon, pohonyBarvy, pohonyVozu, type Kategorie, type TypMotoru } from "./texty"
 import { Stitek, Zavrit } from "./ui"
@@ -153,13 +154,26 @@ export default function Nabidka({ data }: { data: Data }) {
             {karta && (
                 <div
                     inert={!autoVidet}
-                    className={`absolute left-4 top-[72px] flex max-w-[calc(100%-32px)] flex-col gap-0.5 border border-ink bg-panel px-3.5 py-3 md:hidden ${prechod} ${autoVidet ? "" : "invisible -translate-y-4 opacity-0"}`}
+                    className={`absolute left-4 top-[72px] flex max-h-[calc(100%-330px)] max-w-[calc(100%-32px)] flex-col gap-2 md:hidden ${prechod} ${autoVidet ? "" : "invisible -translate-y-4 opacity-0"}`}
                 >
-                    <Stitek>
-                        [ {karta.model.nazev} · {pohon(aktivniPohon)} ]
-                    </Stitek>
-                    <h2 className="font-display text-[32px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink">{karta.nazev}</h2>
-                    <p className="font-body text-[15px] font-bold text-ink">od {cena(cenaVozu)}</p>
+                    <div className="flex w-max max-w-full flex-col gap-0.5 border border-ink bg-panel px-3.5 py-3">
+                        <Stitek>
+                            [ {karta.model.nazev} · {pohon(aktivniPohon)} ]
+                        </Stitek>
+                        <h2 className="font-display text-[32px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink">{karta.nazev}</h2>
+                        <p className="font-body text-[15px] font-bold text-ink">od {cena(cenaVozu)}</p>
+                    </div>
+                    {detail && <PopisVozu key={detail.slug} vuz={detail} otevreno={false} />}
+                </div>
+            )}
+
+            {/* popis a motorizace vozu (od md; na mobilu pod názvem) */}
+            {detail && (
+                <div
+                    inert={!autoVidet}
+                    className={`pointer-events-none absolute left-6 top-20 bottom-[230px] hidden w-[340px] flex-col justify-start md:flex xl:bottom-[200px] [@media(max-height:700px)]:hidden ${prechod} ${autoVidet ? "" : "invisible -translate-x-6 opacity-0"}`}
+                >
+                    <PopisVozu key={detail.slug} vuz={detail} otevreno className="max-h-full" />
                 </div>
             )}
 
@@ -274,7 +288,7 @@ export default function Nabidka({ data }: { data: Data }) {
                 )}
             </div>
         </div>
-        <Pruvodkyne scena={poptavka ? 6 : seznam ? (modelId ? 4 : 3) : slug ? 5 : 2} onPobidka={setZare} />
+        <Pruvodce scena={poptavka ? 6 : seznam ? (modelId ? 4 : 3) : slug ? 5 : 2} onPobidka={setZare} />
         </>
     )
 }
