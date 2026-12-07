@@ -3,12 +3,13 @@ import type { VUZ_QUERY_RESULT } from "@/sanity.types"
 import type { Varianta } from "@/components/CarViewer"
 
 import { pohon as nazevPohonu, type TypMotoru } from "./texty"
+import { Stitek } from "./ui"
 
 type Verze = NonNullable<VUZ_QUERY_RESULT>["verzeModelu"][number]
 
 const mono = "font-mono uppercase tracking-[0.06em]"
 
-// Přepínač pohonu vozu: od md vedle názvu a ceny nad lištou, na mobilu první řádek lišty
+// Přepínač pohonu vozu: na desktopu mezi názvem a cenou v liště, jinak první řádek lišty
 export function VyberPohonu({ pohony, pohon, onPohon }: { pohony: TypMotoru[]; pohon: TypMotoru; onPohon: (t: TypMotoru) => void }) {
     return (
         <>
@@ -35,7 +36,9 @@ export function VyberPohonu({ pohony, pohon, onPohon }: { pohony: TypMotoru[]; p
 }
 
 // Při výzvě (.zare-poptat) se písmena po vlně přetočí na stejná a šipka odjede vpravo a vrátí se zleva
-function NapisPoptat() {
+// mobil: šipka se na telefonech (i na šířku = dotykové ovládání) schová, ať se řádek lišty vejde.
+// hidden! s vykřičníkem: .poptat-sipka v globals.css (mimo @layer) jinak přebije display
+function NapisPoptat({ mobil = false }: { mobil?: boolean }) {
     return (
         <>
             <span className="poptat-napis">
@@ -46,16 +49,21 @@ function NapisPoptat() {
                     </span>
                 ))}
             </span>
-            <span aria-hidden className="poptat-sipka transition-transform duration-300 ease-expo group-hover:translate-x-0.5">
+            <span aria-hidden className={`poptat-sipka ${mobil ? "max-md:hidden! pointer-coarse:hidden!" : ""} transition-transform duration-300 ease-expo group-hover:translate-x-0.5`}>
                 <span data-p="→">→</span>
             </span>
         </>
     )
 }
 
-// Lišta pod autem na koberci (Figma 122:719): zpět na modely, verze, barva, otočení, poptávka,
-// zpět na nabídku. Desktop = jeden řádek, tablet = dva, mobil = tři řádky pod sebou a otáčí se jen tažením.
+// Lišta pod autem na koberci (Figma 122:719): zpět na modely, verze, barva, otočení, název a cena vozu,
+// poptávka, zpět na nabídku. Velký desktop = jeden řádek (MacBook dva), tablet = dva až tři,
+// mobil = tři řádky pod sebou (název je nad autem) a otáčí se jen tažením.
 export default function OvladaniVozu({
+    oVoze,
+    stitek,
+    nazev,
+    cena,
     varianty,
     barva,
     onBarva,
@@ -71,6 +79,11 @@ export default function OvladaniVozu({
     onModely,
     onNabidka,
 }: {
+    // tlačítko O voze vedle Poptat (null = vůz nemá popis, motorizaci ani video)
+    oVoze: { otevreno: boolean; onClick: () => void } | null
+    stitek: string
+    nazev: string
+    cena: string
     varianty: Varianta[]
     barva: Varianta | undefined
     onBarva: (key: string) => void
@@ -106,6 +119,29 @@ export default function OvladaniVozu({
         </div>
     )
 
+    // kratky = mobil: „Info“ bez křížku, jinak by se spodní řádek lišty nevešel na 360 px
+    const tlacitkoOVoze = (trida: string, kratky = false) =>
+        oVoze && (
+            <button
+                onClick={oVoze.onClick}
+                aria-expanded={oVoze.otevreno}
+                aria-label={kratky ? "O voze" : undefined}
+                className={`flex shrink-0 items-center gap-2 border-l border-ink ${oVoze.otevreno ? "bg-ink text-on-ink" : "bg-panel text-ink hover:bg-paper-2"} ${mono} ${trida}`}
+            >
+                {kratky ? (
+                    <>
+                        <span className="md:hidden">Info</span>
+                        <span className="hidden md:inline">O voze</span>
+                    </>
+                ) : (
+                    "O voze"
+                )}
+                <span aria-hidden className={`text-base leading-none transition-transform duration-300 ease-expo ${kratky ? "hidden md:inline" : ""} ${oVoze.otevreno ? "rotate-45" : ""}`}>
+                    +
+                </span>
+            </button>
+        )
+
     const vyberBarvy = (vzorek: string) => (
         <>
             <div className="flex shrink-0 flex-col gap-0.5">
@@ -136,36 +172,56 @@ export default function OvladaniVozu({
 
     return (
         <div className="pointer-events-auto border border-ink bg-panel text-ink">
-            {/* desktop */}
-            <div className="hidden items-stretch whitespace-nowrap xl:flex [&>*]:shrink-0">
-                <button onClick={onModely} className={`flex h-16 items-center px-4 text-[13px] hover:bg-paper-2 ${mono}`}>
-                    ← Modely
-                </button>
-                {verze.length > 1 && (
-                    <div className="flex h-16 items-center gap-2 border-l border-ink px-4">
-                        <span className={`text-[11px] text-ink-2 ${mono}`}>Verze</span>
-                        {vyberVerze("h-9", false)}
+            {/* desktop: vlevo ovládání, vpravo vůz (název, pohon, cena) vedle Poptat. Když se obojí nevejde
+                na jeden řádek (MacBook), druhá skupina se zalomí pod první; dělicí čáry dělá gap-px na černém podkladu. */}
+            <div className="hidden flex-wrap gap-px bg-ink xl:flex">
+                <div className="flex grow items-stretch whitespace-nowrap bg-panel [&>*]:shrink-0">
+                    <button onClick={onModely} className={`flex min-h-16 items-center px-4 text-[13px] hover:bg-paper-2 ${mono}`}>
+                        ← Modely
+                    </button>
+                    {verze.length > 1 && (
+                        <div className="flex min-h-16 items-center gap-2 border-l border-ink px-4">
+                            <span className={`text-[11px] text-ink-2 ${mono}`}>Verze</span>
+                            {vyberVerze("h-9", false)}
+                        </div>
+                    )}
+                    <div className="flex min-h-16 items-center gap-3.5 border-l border-ink px-4">{vyberBarvy("size-6")}</div>
+                    <span className="grow" />
+                    <button aria-label="Otočit doleva" onClick={() => onOtocit(-30)} className="min-h-16 w-16 border-l border-ink font-mono text-sm hover:bg-paper-2 active:scale-[0.98]">
+                        ←
+                    </button>
+                    <button aria-label="Otočit doprava" onClick={() => onOtocit(30)} className="min-h-16 w-16 border-l border-ink font-mono text-sm hover:bg-paper-2 active:scale-[0.98]">
+                        →
+                    </button>
+                </div>
+                <div className="flex min-w-0 grow items-stretch whitespace-nowrap bg-panel">
+                    <div className="flex min-w-0 grow flex-col justify-center gap-1 px-5 py-2.5 [@media(max-height:500px)]:py-1.5">
+                        <Stitek className="[@media(max-height:500px)]:hidden">[ {stitek} ]</Stitek>
+                        <h2 className="truncate font-display text-[30px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink">{nazev}</h2>
                     </div>
-                )}
-                <div className="flex h-16 items-center gap-3.5 border-l border-ink px-4">{vyberBarvy("size-6")}</div>
-                <button aria-label="Otočit doleva" onClick={() => onOtocit(-30)} className="size-16 border-l border-ink font-mono text-sm hover:bg-paper-2 active:scale-[0.98]">
-                    ←
-                </button>
-                <button aria-label="Otočit doprava" onClick={() => onOtocit(30)} className="size-16 border-l border-ink font-mono text-sm hover:bg-paper-2 active:scale-[0.98]">
-                    →
-                </button>
-                <button onClick={onPoptat} className={`${zare ? "zare-poptat" : ""} group flex h-16 items-center gap-3 bg-ink px-4 text-[13px] text-on-ink ${mono}`}>
-                    <NapisPoptat />
-                </button>
-                <button onClick={onNabidka} className={`flex h-16 items-center bg-red px-4 text-[13px] text-on-ink ${mono}`}>
-                    ← Nabídka vozů
-                </button>
+                    {pohony.length > 1 && (
+                        <div className="flex shrink-0 items-center gap-2 border-l border-ink px-4">
+                            <VyberPohonu pohony={pohony} pohon={pohon} onPohon={onPohon} />
+                        </div>
+                    )}
+                    <p className="flex shrink-0 flex-col justify-center gap-1 border-l border-ink px-5">
+                        <span className={`text-[11px] text-ink-2 ${mono} [@media(max-height:500px)]:hidden`}>Cena od</span>
+                        <span className="font-display text-[26px] font-black leading-[0.95] tracking-[-0.02em] text-ink">{cena}</span>
+                    </p>
+                    {tlacitkoOVoze("min-h-16 px-4 text-[13px]")}
+                    <button onClick={onPoptat} className={`${zare ? "zare-poptat" : ""} group flex min-h-16 shrink-0 items-center gap-3 bg-ink px-5 text-[13px] text-on-ink ${mono}`}>
+                        <NapisPoptat />
+                    </button>
+                    <button onClick={onNabidka} className={`flex min-h-16 shrink-0 items-center bg-red px-4 text-[13px] text-on-ink ${mono}`}>
+                        ← Nabídka vozů
+                    </button>
+                </div>
             </div>
 
             {/* mobil */}
             <div className="flex flex-col whitespace-nowrap xl:hidden">
                 {pohony.length > 1 && (
-                    <div className="flex items-center gap-3 border-b border-ink px-3.5 py-2 md:hidden">
+                    <div className="flex items-center gap-3 border-b border-ink px-3.5 py-2">
                         <VyberPohonu pohony={pohony} pohon={pohon} onPohon={onPohon} />
                     </div>
                 )}
@@ -174,14 +230,24 @@ export default function OvladaniVozu({
                     {verze.length > 1 && <div className="border-t border-ink md:flex-1 md:border-l md:border-t-0">{vyberVerze("h-10 md:h-full", true)}</div>}
                 </div>
                 <div className="flex border-t border-ink">
-                    <button onClick={onModely} className={`flex h-12 items-center px-3.5 text-xs ${mono}`}>
+                    <button onClick={onModely} className={`flex h-12 items-center px-3.5 text-xs md:h-auto md:min-h-14 ${mono}`}>
                         ← Modely
                     </button>
-                    <button onClick={onPoptat} className={`${zare ? "zare-poptat" : ""} flex h-12 flex-1 items-center justify-between bg-ink px-4 text-[13px] text-on-ink ${mono}`}>
-                        <NapisPoptat />
+                    {/* od md název a cena vedle Poptat (na mobilu jsou nahoře nad autem) */}
+                    <div className="hidden min-w-0 flex-1 flex-col justify-center gap-0.5 border-l border-ink px-4 py-2 md:flex">
+                        <Stitek>[ {stitek} ]</Stitek>
+                        <p className="flex items-baseline gap-3">
+                            <span className="truncate font-display text-[22px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink">{nazev}</span>
+                            <span className="shrink-0 font-body text-[15px] font-bold text-ink">od {cena}</span>
+                        </p>
+                    </div>
+                    {tlacitkoOVoze("h-12 px-3 text-xs md:h-auto md:px-4", true)}
+                    <button onClick={onPoptat} className={`${zare ? "zare-poptat" : ""} flex h-12 min-w-0 flex-1 items-center justify-between gap-2 bg-ink px-3.5 text-[13px] text-on-ink md:h-auto md:flex-none md:gap-3 md:px-5 ${mono}`}>
+                        <NapisPoptat mobil />
                     </button>
-                    <button onClick={onNabidka} className={`flex h-12 items-center bg-red px-3.5 text-xs text-on-ink ${mono}`}>
-                        ← Nabídka
+                    <button onClick={onNabidka} className={`flex h-12 items-center bg-red px-3.5 text-xs text-on-ink md:h-auto ${mono}`}>
+                        <span aria-hidden className="mr-1.5 max-md:hidden pointer-coarse:hidden">←</span>
+                        Nabídka
                     </button>
                 </div>
             </div>

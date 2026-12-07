@@ -48,9 +48,9 @@ export type Poptavka = {
   barva?: string;
   pohon?: string;
   jmeno?: string;
+  kontakt?: "telefon" | "email";
   telefon?: string;
   email?: string;
-  kontakt?: "telefon" | "email";
   poznamka?: string;
   souhlas?: boolean;
   vytvoreno?: string;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
-import { konecPruletu } from "@/components/ScrollVideo"
+import { konecPruletu, ZA_DVERMI } from "@/components/ScrollVideo"
 
 // Průvodce (Tomáš – vymyšlená postava, dřív Petra; Figma „Animace · … s průvodkyní Petrou“ 363:1245 / 363:2704). Klipy v public/video/<SLOZKA>
 // generuje ~/Desktop/spinar-showroom/pruvodce/tomas_web.py: nahoře barva (premultiplied), dole alfa, za větou klidová smyčka. Průhlednost
@@ -86,7 +86,8 @@ export default function Pruvodce({ scena: zNabidky, onPobidka }: { scena: Exclud
             const p = window.scrollY / Math.max(konecPruletu(), 1)
             // návrat na začátek: přivítá znovu
             if (p < 0.08) privitala.current = false
-            setOblast(p < 0.08 ? "uvod" : p < 0.7 ? "prulet" : "nabidka")
+            // přivítání až uvnitř, za otevřenými dveřmi (venku a ve dveřích mlčí)
+            setOblast(p < ZA_DVERMI ? "uvod" : p < 0.7 ? "prulet" : "nabidka")
         }
         onScroll()
         window.addEventListener("scroll", onScroll, { passive: true })
@@ -121,8 +122,8 @@ export default function Pruvodce({ scena: zNabidky, onPobidka }: { scena: Exclud
                 setViditelna(true)
                 setMluvi(true)
             },
-            // panely přijíždějí 700 ms, průvodce až po nich; odchod hned
-            scena === null ? 0 : scena === 1 ? 150 : 650,
+            // panely přijíždějí 700 ms, průvodce až po nich; přivítání čeká, než video (scrub 0,6 s) dojede za dveře; odchod hned
+            scena === null ? 0 : scena === 1 ? 450 : 650,
         )
         if (viditelna && hraje !== 1) setTimeout(() => setViditelna(false), 0)
         return () => clearTimeout(t)

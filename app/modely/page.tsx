@@ -11,8 +11,8 @@ import { pageSeo, strankaLd, url } from "@/lib/seo"
 import { nactiModely } from "@/sanity/lib/nabidka"
 
 const SEO = {
-    title: "Modely a ceny Toyota",
-    description: "Přehled modelů Toyota s cenami včetně DPH, pohony a verzemi. Nové vozy v showroomu Toyota Vysočina.cz v Jihlavě.",
+    title: "Modely a ceny TOYOTA",
+    description: "Přehled modelů TOYOTA s cenami včetně DPH, pohony a verzemi. Nové vozy v showroomu TOYOTA Vysočina.cz v Jihlavě.",
     path: "/modely",
 }
 export const metadata: Metadata = pageSeo(SEO)

@@ -1,7 +1,11 @@
 import {DocumentTextIcon} from '@sanity/icons'
 import {defineField, defineType} from 'sanity'
 
-// Poptávka vozu z panelu nabídky — zakládá ji server action, v Studiu jen ke čtení
+// Poptávka vozu z panelu nabídky — zakládá ji server action, v Studiu jen ke čtení.
+// Návštěvník vyplní jen zvolený kontakt (telefon, nebo e-mail); souhlas dává odesláním formuláře.
+// Prázdná pole se skrývají: poznámka a zaškrtnutý souhlas jsou jen u starších poptávek (do 2026-12).
+const jenSHodnotou = ({value}: {value?: unknown}) => value === undefined || value === ''
+
 export const poptavka = defineType({
   name: 'poptavka',
   title: 'Poptávka vozu',
@@ -14,24 +18,24 @@ export const poptavka = defineType({
     defineField({name: 'barva', type: 'string'}),
     defineField({name: 'pohon', type: 'string'}),
     defineField({name: 'jmeno', title: 'Jméno a příjmení', type: 'string'}),
-    defineField({name: 'telefon', type: 'string'}),
-    defineField({name: 'email', title: 'E-mail', type: 'string'}),
     defineField({
       name: 'kontakt',
-      title: 'Preferovaný kontakt',
+      title: 'Jak se ozvat',
       type: 'string',
       options: {list: [{title: 'Zavolat', value: 'telefon'}, {title: 'Napsat e-mail', value: 'email'}]},
     }),
-    defineField({name: 'poznamka', title: 'Poznámka', type: 'text'}),
-    defineField({name: 'souhlas', title: 'Souhlas se zpracováním os. údajů', type: 'boolean'}),
+    defineField({name: 'telefon', type: 'string', hidden: jenSHodnotou}),
+    defineField({name: 'email', title: 'E-mail', type: 'string', hidden: jenSHodnotou}),
+    defineField({name: 'poznamka', title: 'Poznámka (starší poptávky)', type: 'text', hidden: jenSHodnotou}),
+    defineField({name: 'souhlas', title: 'Souhlas zaškrtnutý (starší poptávky)', type: 'boolean', hidden: jenSHodnotou}),
     defineField({name: 'vytvoreno', title: 'Odesláno', type: 'datetime'}),
   ],
   orderings: [{title: 'Nejnovější', name: 'vytvoreno', by: [{field: 'vytvoreno', direction: 'desc'}]}],
   preview: {
-    select: {title: 'jmeno', vuz: 'nazevVozu', vytvoreno: 'vytvoreno'},
-    prepare: ({title, vuz, vytvoreno}) => ({
+    select: {title: 'jmeno', vuz: 'nazevVozu', vytvoreno: 'vytvoreno', kontakt: 'kontakt', telefon: 'telefon', email: 'email'},
+    prepare: ({title, vuz, vytvoreno, kontakt, telefon, email}) => ({
       title,
-      subtitle: [vuz, vytvoreno && new Date(vytvoreno).toLocaleString('cs-CZ')].filter(Boolean).join(' · '),
+      subtitle: [vuz, kontakt === 'email' ? email : telefon, vytvoreno && new Date(vytvoreno).toLocaleString('cs-CZ')].filter(Boolean).join(' · '),
     }),
   },
 })

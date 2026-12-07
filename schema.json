@@ -208,20 +208,6 @@
         },
         "optional": true
       },
-      "telefon": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "email": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
       "kontakt": {
         "type": "objectAttribute",
         "value": {
@@ -236,6 +222,20 @@
               "value": "email"
             }
           ]
+        },
+        "optional": true
+      },
+      "telefon": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "email": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
         },
         "optional": true
       },

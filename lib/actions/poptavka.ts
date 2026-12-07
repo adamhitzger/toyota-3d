@@ -11,7 +11,7 @@ import type { ActionResponse } from "@/types"
 
 type Res = ActionResponse<PoptavkaInputs>
 
-const POLE = ["vuz", "barva", "pohon", "jmeno", "telefon", "email", "kontakt", "poznamka", "souhlas"] as const
+const POLE = ["vuz", "barva", "pohon", "jmeno", "kontakt", "telefon", "email"] as const
 
 export async function odeslatPoptavku(_prev: Res, formData: FormData): Promise<Res> {
     const raw = nactiPole(formData, POLE)
@@ -27,11 +27,13 @@ export async function odeslatPoptavku(_prev: Res, formData: FormData): Promise<R
             success: false,
             message: "Zkontrolujte zvýrazněná pole.",
             inputs: raw,
-            errors: z.flattenError(parsed.error).fieldErrors,
+            errors: z.flattenError(parsed.error).fieldErrors as Res["errors"],
         }
     }
 
     const { vuz: slug, barva: barvaKey, pohon: typPohonu, ...data } = parsed.data
+    // uloží se jen kanál, který návštěvník zvolil (druhé pole ve formuláři vůbec nebylo)
+    const kontakt: { telefon?: string; email?: string } = data.kontakt === "telefon" ? { telefon: data.telefon } : { email: data.email }
     try {
         // vůz, barvu a pohon dohledat na serveru podle slugu — klientovi nevěříme ID ani názvy
         const vuz = await client.fetch<{ _id: string; nazev: string; barva: string | null; pohony: string[] } | null>(
@@ -47,8 +49,9 @@ export async function odeslatPoptavku(_prev: Res, formData: FormData): Promise<R
             nazevVozu: vuz.nazev,
             barva: vuz.barva ?? undefined,
             pohon: POHONY.find((p) => p.value === typPohonu && vuz.pohony.includes(p.value))?.filtr,
-            ...data,
-            souhlas: true, // schéma pustí jen zaškrtnutý souhlas ("on") → v Sanity boolean
+            jmeno: data.jmeno,
+            kontakt: data.kontakt,
+            ...kontakt,
             vytvoreno: new Date().toISOString(),
         })
     } catch (err) {

@@ -47,6 +47,7 @@ export const metadata: Metadata = {
     "Toyota Jihlava",
     "Toyota Vysočina",
     "Toyota Vysočina.cz",
+    "TOYOTA Vysočina.cz",
     "autosalon Jihlava",
     "nové vozy Toyota",
     "skladové vozy",

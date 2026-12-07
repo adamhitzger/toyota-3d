@@ -71,26 +71,16 @@ export default function Poptavka({
         ["Prodejna", PRODEJNA],
     ]
 
+    // souhlas dává návštěvník odesláním, bez zaškrtávátka
     const souhlasAOdeslani = (
         <>
-            <label className="flex items-center gap-3">
-                <input
-                    required
-                    type="checkbox"
-                    name="souhlas"
-                    defaultChecked={v?.souhlas === "on"}
-                    {...a("souhlas")}
-                    className="size-[22px] shrink-0 appearance-none border-[1.5px] border-ink bg-panel checked:bg-ink checked:shadow-[inset_0_0_0_4px_var(--color-panel)] aria-invalid:border-red"
-                />
-                <span className="font-body text-[13px] text-ink md:text-[15px]">
-                    Souhlasím se{" "}
-                    <a href="/zpracovani-osobnich-udaju" target="_blank" className="font-bold underline">
-                        zpracováním osobních údajů
-                    </a>{" "}
-                    za účelem nabídky.
-                </span>
-            </label>
-            <Chyba id={`${id}-souhlas-chyba`} chyby={e?.souhlas} />
+            <p className="font-body text-[13px] text-ink md:text-[15px]">
+                Odesláním souhlasíte se{" "}
+                <a href="/zpracovani-osobnich-udaju" target="_blank" className="font-bold underline">
+                    zpracováním osobních údajů
+                </a>{" "}
+                za účelem nabídky.
+            </p>
             <Tlacitko type="submit" disabled={isPending}>
                 {isPending ? "Odesílám…" : "Odeslat poptávku"}
             </Tlacitko>
@@ -179,18 +169,6 @@ export default function Poptavka({
                                     <input required name="jmeno" autoComplete="name" placeholder="Např. Petra Dvořáková" defaultValue={v?.jmeno} {...a("jmeno")} className={pole} />
                                     <Chyba id={`${id}-jmeno-chyba`} chyby={e?.jmeno} />
                                 </label>
-                                <div className="flex flex-col gap-3.5 md:flex-row md:gap-4">
-                                    <label className="flex flex-1 flex-col gap-2">
-                                        <span className={popisek}>Telefon</span>
-                                        <input required={kontakt === "telefon"} name="telefon" type="tel" autoComplete="tel" placeholder="+420" defaultValue={v?.telefon} {...a("telefon")} className={pole} />
-                                        <Chyba id={`${id}-telefon-chyba`} chyby={e?.telefon} />
-                                    </label>
-                                    <label className="flex flex-1 flex-col gap-2">
-                                        <span className={popisek}>E-mail</span>
-                                        <input required={kontakt === "email"} name="email" type="email" autoComplete="email" placeholder="Např. petra@email.cz" defaultValue={v?.email} {...a("email")} className={pole} />
-                                        <Chyba id={`${id}-email-chyba`} chyby={e?.email} />
-                                    </label>
-                                </div>
                                 <fieldset className="flex flex-col gap-2">
                                     <legend className={`${popisek} mb-2`}>Jak vás máme kontaktovat?</legend>
                                     <div className="flex border-[1.5px] border-ink">
@@ -213,11 +191,20 @@ export default function Poptavka({
                                         })}
                                     </div>
                                 </fieldset>
-                                <label className="flex flex-col gap-2">
-                                    <span className={popisek}>Poznámka (nepovinné)</span>
-                                    <input name="poznamka" placeholder="Např. financování nebo výkup vozu" defaultValue={v?.poznamka} {...a("poznamka")} className={pole} />
-                                    <Chyba id={`${id}-poznamka-chyba`} chyby={e?.poznamka} />
-                                </label>
+                                {/* jen pole pro zvolený kontakt; validace (zod) chce právě ten jeden údaj */}
+                                {kontakt === "telefon" ? (
+                                    <label key="telefon" className="flex flex-col gap-2">
+                                        <span className={popisek}>Telefon</span>
+                                        <input required name="telefon" type="tel" autoComplete="tel" inputMode="tel" placeholder="+420 777 123 456" defaultValue={v?.telefon} {...a("telefon")} className={pole} />
+                                        <Chyba id={`${id}-telefon-chyba`} chyby={e?.telefon} />
+                                    </label>
+                                ) : (
+                                    <label key="email" className="flex flex-col gap-2">
+                                        <span className={popisek}>E-mail</span>
+                                        <input required name="email" type="email" autoComplete="email" placeholder="Např. petra@email.cz" defaultValue={v?.email} {...a("email")} className={pole} />
+                                        <Chyba id={`${id}-email-chyba`} chyby={e?.email} />
+                                    </label>
+                                )}
                                 <div className="hidden flex-col gap-[18px] md:flex">{souhlasAOdeslani}</div>
                             </section>
                         </div>

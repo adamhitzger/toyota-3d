@@ -8,9 +8,9 @@ import { konecPruletu } from "@/components/ScrollVideo"
 import type { VUZ_QUERY_RESULT } from "@/sanity.types"
 import type { Nabidka as Data } from "@/sanity/lib/nabidka"
 
-import OvladaniVozu, { VyberPohonu } from "./OvladaniVozu"
+import OvladaniVozu from "./OvladaniVozu"
 import PanelNabidka from "./PanelNabidka"
-import PopisVozu from "./PopisVozu"
+import PopisVozu, { maPopis } from "./PopisVozu"
 import Poptavka from "./Poptavka"
 import Pruvodce from "./Pruvodce"
 import SeznamVozu from "./SeznamVozu"
@@ -39,6 +39,8 @@ export default function Nabidka({ data }: { data: Data }) {
     const [seznam, setSeznam] = useState(false)
     const [slug, setSlug] = useState<string | null>(null)
     const [poptavka, setPoptavka] = useState(false)
+    // panel O voze nad lištou (zavřený, ať nezakrývá auto)
+    const [popisOtevreny, setPopisOtevreny] = useState(false)
     const [zare, setZare] = useState(false)
     // každé otevření poptávky začíná s čistým formulářem
     const [otevreniPoptavky, setOtevreniPoptavky] = useState(0)
@@ -150,7 +152,7 @@ export default function Nabidka({ data }: { data: Data }) {
                 </div>
             )}
 
-            {/* název vozu na mobilu; od md je u lišty pod autem, aby nekryl banner prodejny ve videu */}
+            {/* název vozu na mobilu; od md je v liště pod autem vedle Poptat, aby nekryl banner prodejny ve videu */}
             {karta && (
                 <div
                     inert={!autoVidet}
@@ -163,17 +165,6 @@ export default function Nabidka({ data }: { data: Data }) {
                         <h2 className="font-display text-[32px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink">{karta.nazev}</h2>
                         <p className="font-body text-[15px] font-bold text-ink">od {cena(cenaVozu)}</p>
                     </div>
-                    {detail && <PopisVozu key={detail.slug} vuz={detail} otevreno={false} />}
-                </div>
-            )}
-
-            {/* popis a motorizace vozu (od md; na mobilu pod názvem) */}
-            {detail && (
-                <div
-                    inert={!autoVidet}
-                    className={`pointer-events-none absolute left-6 top-20 bottom-[230px] hidden w-[340px] flex-col justify-start md:flex xl:bottom-[200px] [@media(max-height:700px)]:hidden ${prechod} ${autoVidet ? "" : "invisible -translate-x-6 opacity-0"}`}
-                >
-                    <PopisVozu key={detail.slug} vuz={detail} otevreno className="max-h-full" />
                 </div>
             )}
 
@@ -184,24 +175,19 @@ export default function Nabidka({ data }: { data: Data }) {
                     inert={!autoVidet}
                     className={`absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] xl:inset-x-auto xl:bottom-6 xl:left-1/2 xl:w-max xl:max-w-[calc(100vw-48px)] xl:-translate-x-1/2 ${prechod} ${autoVidet ? "" : "invisible translate-y-6 opacity-0"}`}
                 >
-                    <div className="pointer-events-auto hidden items-end justify-between gap-6 border border-b-0 border-ink bg-panel px-3.5 py-3 md:flex xl:gap-10 xl:px-5 xl:py-4 [@media(max-height:500px)]:py-2">
-                        <div className="flex min-w-0 flex-col gap-1.5">
-                            <Stitek className="[@media(max-height:500px)]:hidden">
-                                [ {karta.model.nazev} · {pohon(aktivniPohon)} ]
-                            </Stitek>
-                            <h2 className="font-display text-[26px] font-black uppercase leading-[0.95] tracking-[-0.035em] text-ink xl:text-[48px]">{karta.nazev}</h2>
-                        </div>
-                        {pohonyKarty.length > 1 && (
-                            <div className="flex shrink-0 items-center gap-2">
-                                <VyberPohonu pohony={pohonyKarty} pohon={aktivniPohon} onPohon={zmenPohon} />
-                            </div>
-                        )}
-                        <p className="flex shrink-0 flex-col gap-1.5">
-                            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2 xl:text-[13px] [@media(max-height:500px)]:hidden">Cena od</span>
-                            <span className="font-display text-[22px] font-black leading-[0.95] tracking-[-0.02em] text-ink xl:text-[38px]">{cena(cenaVozu)}</span>
-                        </p>
-                    </div>
+                    {/* O voze: otevírá ho tlačítko vedle Poptat, vysune se nad lištou u pravého okraje */}
+                    {popisOtevreny && detail && (
+                        <PopisVozu
+                            vuz={detail}
+                            onZavrit={() => setPopisOtevreny(false)}
+                            className="absolute bottom-full right-0 mb-2 max-h-[calc(100svh-330px)] w-full md:max-h-[calc(100svh-260px)] md:w-[400px] xl:max-h-[calc(100svh-290px)]"
+                        />
+                    )}
                     <OvladaniVozu
+                        oVoze={maPopis(detail) ? { otevreno: popisOtevreny, onClick: () => setPopisOtevreny((o) => !o) } : null}
+                        stitek={`${karta.model.nazev} · ${pohon(aktivniPohon)}`}
+                        nazev={karta.nazev}
+                        cena={cena(cenaVozu)}
                         varianty={varianty}
                         barva={barva}
                         onBarva={setBarvaKey}
@@ -215,14 +201,19 @@ export default function Nabidka({ data }: { data: Data }) {
                         zare={zare}
                         onPoptat={() => {
                             setOtevreniPoptavky((n) => n + 1)
+                            setPopisOtevreny(false)
                             setPoptavka(true)
                         }}
                         onModely={() => {
+                            setPopisOtevreny(false)
                             setKategorie(karta.kategorie)
                             setModelId(null)
                             setSeznam(true)
                         }}
-                        onNabidka={() => setSlug(null)}
+                        onNabidka={() => {
+                            setPopisOtevreny(false)
+                            setSlug(null)
+                        }}
                     />
                 </div>
             )}

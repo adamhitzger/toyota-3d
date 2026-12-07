@@ -20,7 +20,7 @@ export async function GET() {
 
 ## Modely a ceny (včetně DPH)
 
-${modely.map((m) => `- [Toyota ${m.nazev}](${url(cestaModelu(m.slug))}): od ${cena(cenaOd(m))}, ${pohonyModelu(m).toLowerCase()}. ${m.vozy.map((v) => `${v.nazev} od ${cena(v.cenaOd)}`).join("; ")}`).join("\n")}
+${modely.map((m) => `- [TOYOTA ${m.nazev}](${url(cestaModelu(m.slug))}): od ${cena(cenaOd(m))}, ${pohonyModelu(m).toLowerCase()}. ${m.vozy.map((v) => `${v.nazev} od ${cena(v.cenaOd)}`).join("; ")}`).join("\n")}
 
 ## Stránky
 

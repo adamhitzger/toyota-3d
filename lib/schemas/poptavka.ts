@@ -1,26 +1,31 @@
 import { z } from "zod"
 
-// Poptávka vozu z panelu nabídky (Figma 128:693). Povinný je kontakt, kterým se má prodejce ozvat.
-const zaklad = z.object({
+// Poptávka vozu z panelu nabídky (Figma 128:693). Návštěvník si zvolí, jak se mu má prodejce ozvat,
+// a vyplní jen ten jeden údaj: telefon, nebo e-mail. Souhlas se zpracováním dává odesláním (bez zaškrtávátka).
+const vozidlo = {
     vuz: z.string().trim().min(1, "Vyberte vůz"),
     barva: z.string().trim().max(80),
     pohon: z.string().trim().max(40),
     jmeno: z.string().trim().min(2, "Zadejte jméno a příjmení").max(120),
-    telefon: z
-        .string()
-        .trim()
-        .regex(/^(\+?[0-9 ]{9,16})?$/, "Zadejte telefon ve tvaru +420 777 123 456"),
-    email: z.union([z.literal(""), z.email("Neplatný e-mail")]),
-    kontakt: z.enum(["telefon", "email"]),
-    poznamka: z.string().trim().max(1000, "Poznámka může mít nejvýš 1000 znaků"),
-    souhlas: z.literal("on", "Potvrďte souhlas se zpracováním osobních údajů"),
-})
+}
 
-// when: kontrola zvoleného kontaktu proběhne i tehdy, když jiná pole ještě neprošla
-const kontaktOk = (p: { value: unknown }) => zaklad.pick({ kontakt: true, telefon: true, email: true }).safeParse(p.value).success
+export const poptavkaSchema = z.discriminatedUnion("kontakt", [
+    z.object({
+        ...vozidlo,
+        kontakt: z.literal("telefon"),
+        telefon: z
+            .string()
+            .trim()
+            .min(1, "Zadejte telefon, ať vám můžeme zavolat")
+            .regex(/^\+?[0-9 ]{9,16}$/, "Zadejte telefon ve tvaru +420 777 123 456"),
+    }),
+    z.object({
+        ...vozidlo,
+        kontakt: z.literal("email"),
+        email: z.string().trim().min(1, "Zadejte e-mail, ať vám můžeme napsat").pipe(z.email("Neplatný e-mail")),
+    }),
+])
 
-export const poptavkaSchema = zaklad
-    .refine((d) => d.kontakt !== "telefon" || d.telefon, { path: ["telefon"], message: "Zadejte telefon, ať vám můžeme zavolat", when: kontaktOk })
-    .refine((d) => d.kontakt !== "email" || d.email, { path: ["email"], message: "Zadejte e-mail, ať vám můžeme napsat", when: kontaktOk })
-
-export type PoptavkaInputs = z.infer<typeof poptavkaSchema>
+export type PoptavkaData = z.infer<typeof poptavkaSchema>
+// hodnoty formuláře (vrací se do polí po chybě); nevyplněný kanál zůstane prázdný
+export type PoptavkaInputs = Record<"vuz" | "barva" | "pohon" | "jmeno" | "kontakt" | "telefon" | "email", string>

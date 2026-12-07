@@ -23,6 +23,9 @@ const VIDEO_END = 0.9
 // kobercem → tehdy se odkryje nabídka vozů (data-reveal, data-reveal-panel, data-reveal-tile).
 const DURATION = 155 / FPS
 const HOLD_AT = 114 / FPS
+// Snímek, kdy je kamera ~0,5 m za otevřenými posuvnými dveřmi (celý průlet sn. 316, kamera prochází
+// rovinou dveří kolem sn. 309–311). Až potom smí průvodce přivítat.
+const ZA_DVERMI_AT = 80 / FPS
 // výška sekce ve vh = délka scrollu, přes kterou video běží
 const SCROLL_VH = 250
 
@@ -31,6 +34,9 @@ export function konecPruletu() {
     const s = document.getElementById("prulet")
     return s ? s.offsetTop + s.offsetHeight - window.innerHeight : 0
 }
+
+// Podíl scrollu průletu (0–1, jako scrollY / konecPruletu()), kdy je kamera za dveřmi
+export const ZA_DVERMI = (ZA_DVERMI_AT / DURATION) * VIDEO_END
 
 export default function ScrollVideo({ children }: { children?: ReactNode }) {
     const section = useRef<HTMLElement>(null)

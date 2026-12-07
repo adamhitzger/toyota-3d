@@ -1,7 +1,7 @@
 "use client"
 
 import { PortableText, type PortableTextComponents } from "@portabletext/react"
-import { useId, useState } from "react"
+import { useId } from "react"
 
 import type { VUZ_QUERY_RESULT } from "@/sanity.types"
 
@@ -20,31 +20,30 @@ const bloky: PortableTextComponents = {
     list: { bullet: ({ children }) => <ul className="flex flex-col gap-1 pl-4 font-body text-[15px] leading-[1.4] text-ink [list-style:square]">{children}</ul> },
 }
 
-// Popis vozu, motorizace a tlačítko videa ze Sanity vedle auta na koberci. Sbalitelné: na mobilu
-// začíná zavřené (kryl by auto), na desktopu otevřené.
-export default function PopisVozu({ vuz, otevreno: vychozi, className = "" }: { vuz: Detail; otevreno: boolean; className?: string }) {
-    const [otevreno, setOtevreno] = useState(vychozi)
+// Má vůz co ukázat v panelu O voze? (jinak se tlačítko v liště nezobrazí)
+export const maPopis = (vuz: Detail | null | undefined) => !!vuz && (!!vuz.popis?.length || !!vuz.motorizace?.length || !!vuz.video?.url)
+
+// Panel „O voze“: popis, motorizace a video ze Sanity. Otevírá ho tlačítko vedle Poptat v liště
+// pod autem a vysune se přímo nad ní (dřív visel vlevo v prostoru showroomu).
+export default function PopisVozu({ vuz, onZavrit, className = "" }: { vuz: Detail; onZavrit: () => void; className?: string }) {
     const id = useId()
     const popis = vuz.popis ?? []
     const motorizace = vuz.motorizace ?? []
-    if (!popis.length && !motorizace.length && !vuz.video?.url) return null
+    if (!maPopis(vuz)) return null
 
     return (
-        <section className={`pointer-events-auto flex min-h-0 flex-col border border-ink bg-panel ${className}`}>
-            <button
-                onClick={() => setOtevreno((o) => !o)}
-                aria-expanded={otevreno}
-                aria-controls={id}
-                className="flex h-11 shrink-0 items-center justify-between gap-4 px-3.5 font-mono text-[12px] uppercase tracking-[0.06em] text-ink hover:bg-paper-2 md:text-[13px]"
-            >
-                O voze
-                <span aria-hidden className={`text-base transition-transform duration-300 ease-expo ${otevreno ? "rotate-45" : ""}`}>
-                    +
-                </span>
-            </button>
+        <section aria-labelledby={id} className={`pointer-events-auto flex min-h-0 flex-col border border-ink bg-panel ${className}`}>
+            <div className="flex h-11 shrink-0 items-center justify-between gap-4 pl-3.5">
+                <h2 id={id} className="truncate font-mono text-[12px] uppercase tracking-[0.06em] text-ink md:text-[13px]">
+                    O voze · {vuz.nazev}
+                </h2>
+                <button onClick={onZavrit} aria-label="Zavřít informace o voze" className="flex size-11 shrink-0 items-center justify-center font-mono text-lg text-ink hover:bg-paper-2">
+                    ×
+                </button>
+            </div>
             {vuz.video && <VideoVozu video={vuz.video} nazev={vuz.nazev ?? ""} />}
-            {otevreno && (popis.length > 0 || motorizace.length > 0) && (
-                <div id={id} data-lenis-prevent className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-ink px-3.5 pb-4 pt-3.5">
+            {(popis.length > 0 || motorizace.length > 0) && (
+                <div data-lenis-prevent className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-ink px-3.5 pb-4 pt-3.5">
                     {popis.length > 0 && (
                         <div className="flex flex-col gap-2.5">
                             <PortableText value={popis} components={bloky} />
