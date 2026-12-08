@@ -83,7 +83,7 @@ export default function Nabidka({ data }: { data: Data }) {
         if (nova && barva && !maPohon(karta!, barva, t)) setBarvaKey(nova._key)
         setZvolenyPohon(t)
     }
-    const verzeModelu = detail?.verzeModelu ?? (karta ? [{ _id: karta._id, nazev: karta.nazev, verze: karta.verze, slug: karta.slug, cenaOd: karta.cenaOd }] : [])
+    const verzeModelu = detail?.verzeModelu ?? (karta ? [{ _id: karta._id, nazev: karta.nazev, verze: karta.verze, slug: karta.slug, cenaOd: karta.cenaOd, typMotoru: karta.typMotoru }] : [])
     const vozyModelu = karta ? data.vozy.filter((v) => v.model._id === karta.model._id && v.kategorie === karta.kategorie) : []
 
     const vyberVuz = (s: string) => {

@@ -31,10 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!m) notFound()
     const foto = fotkaModelu(m)
     return pageSeo({
-        title: `Toyota ${m.nazev}: cena, verze a barvy`,
+        title: `TOYOTA ${m.nazev}: cena, verze a barvy`,
         description: popisModelu(m),
         path: cestaModelu(m.slug),
-        obrazek: foto ? { ...OG_OBRAZEK, url: foto, alt: `Toyota ${m.nazev}` } : OG_OBRAZEK,
+        obrazek: foto ? { ...OG_OBRAZEK, url: foto, alt: `TOYOTA ${m.nazev}` } : OG_OBRAZEK,
     })
 }
 
@@ -47,7 +47,7 @@ export default async function Page({ params }: Props) {
         <Ramec aktivni="/modely">
             <JsonLd
                 uzly={[
-                    ...strankaLd({ cesta, nazev: `Toyota ${m.nazev}`, popis: popisModelu(m), nadrazena: { nazev: "Modely a ceny", cesta: "/modely" } }),
+                    ...strankaLd({ cesta, nazev: `TOYOTA ${m.nazev}`, popis: popisModelu(m), nadrazena: { nazev: "Modely a ceny", cesta: "/modely" } }),
                     modelLd(m),
                     faqLd(cesta, otazky),
                 ]}
@@ -58,7 +58,7 @@ export default async function Page({ params }: Props) {
                         <ZpetObsah>Modely a ceny</ZpetObsah>
                     </Link>
                     <Nadpis stitek={pohonyModelu(m)} className="text-[44px] md:text-[72px]">
-                        Toyota {m.nazev}
+                        TOYOTA {m.nazev}
                     </Nadpis>
                     <p className="text-[17px] font-bold md:text-xl">od {cena(cenaOd(m))} včetně DPH</p>
                 </div>
@@ -73,7 +73,7 @@ export default async function Page({ params }: Props) {
                                     {v.kategorie !== "modely" && ` · ${nazevKategorie(v.kategorie)}`}
                                 </span>
                                 <h3 className="font-display text-[26px] font-extrabold leading-none tracking-[-0.02em]">{v.nazev}</h3>
-                                <Foto foto={v.foto} width={373} alt={`Toyota ${v.nazev}, ${v.barvy[0]?.nazevBarvy ?? ""}`} className="h-[150px] w-full" />
+                                <Foto foto={v.foto} width={373} alt={`TOYOTA ${v.nazev}, ${v.barvy[0]?.nazevBarvy ?? ""}`} className="h-[150px] w-full" />
                                 <Vzorky barvy={v.barvy} velikost="size-5" mezera="gap-1.5" />
                                 <p className="text-[15px] leading-[1.45] text-ink-2">{[...new Set(v.barvy.map((b) => b.nazevBarvy))].join(", ")}</p>
                                 <p className="mt-auto font-display text-2xl font-black tracking-[-0.02em]">od {cena(v.cenaOd)}</p>

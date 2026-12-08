@@ -12,10 +12,10 @@ export const barvyModelu = (m: ModelSVozy) => [...new Set(m.vozy.flatMap((v) => 
 export const verzeModelu = (m: ModelSVozy) => [...new Set(m.vozy.map((v) => v.verze ?? v.nazev))]
 
 export const popisModelu = (m: ModelSVozy) =>
-    `Toyota ${m.nazev} od ${cena(cenaOd(m))} vč. DPH. Pohon: ${pohonyModelu(m).toLowerCase()}. Verze ${verzeModelu(m).join(", ")}, ceny a barvy v showroomu ${FIRMA.znacka} v Jihlavě.`
+    `TOYOTA ${m.nazev} od ${cena(cenaOd(m))} vč. DPH. Pohon: ${pohonyModelu(m).toLowerCase()}. Verze ${verzeModelu(m).join(", ")}, ceny a barvy v showroomu ${FIRMA.znacka} v Jihlavě.`
 
 export function otazkyModelu(m: ModelSVozy): [string, string][] {
-    const t = `Toyota ${m.nazev}`
+    const t = `TOYOTA ${m.nazev}`
     return [
         [`Kolik stojí ${t}?`, `${t} stojí od ${cena(cenaOd(m))} včetně DPH. ${m.vozy.map((v) => `${v.nazev} od ${cena(v.cenaOd)}`).join(", ")}.`],
         [`Jaký pohon má ${t}?`, `${pohonyModelu(m)}.`],
@@ -33,12 +33,12 @@ export function modelLd(m: ModelSVozy) {
     return {
         "@type": ["Product", "Car"],
         "@id": `${adresa}#vuz`,
-        name: `Toyota ${m.nazev}`,
+        name: `TOYOTA ${m.nazev}`,
         description: popisModelu(m),
         url: adresa,
         ...(foto && { image: foto }),
-        brand: { "@type": "Brand", name: "Toyota" },
-        manufacturer: { "@type": "Organization", name: "Toyota" },
+        brand: { "@type": "Brand", name: "TOYOTA" },
+        manufacturer: { "@type": "Organization", name: "TOYOTA" },
         model: m.nazev,
         color: barvyModelu(m),
         fuelType: pohonyModelu(m),
@@ -52,7 +52,7 @@ export function modelLd(m: ModelSVozy) {
             seller: { "@id": ID.firma },
             offers: m.vozy.map((v) => ({
                 "@type": "Offer",
-                name: `Toyota ${v.nazev}`,
+                name: `TOYOTA ${v.nazev}`,
                 price: v.cenaOd,
                 priceCurrency: "CZK",
                 priceSpecification: { "@type": "PriceSpecification", minPrice: v.cenaOd, priceCurrency: "CZK", valueAddedTaxIncluded: true },

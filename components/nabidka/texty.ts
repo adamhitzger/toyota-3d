@@ -40,7 +40,7 @@ export const verze = (n: number) => plural(n, "verze", "verze", "verzí")
 const czk = new Intl.NumberFormat("cs-CZ", { style: "currency", currency: "CZK", maximumFractionDigits: 0 })
 export const cena = (n: number) => czk.format(n)
 
-export const PRODEJNA = "Toyota Vysočina.cz, Rantířovská 4844/6, Jihlava"
+export const PRODEJNA = "TOYOTA Vysočina.cz, Rantířovská 4844/6, Jihlava"
 
 // Pohony vozu: každá varianta (barva) má vlastní výčet, bez něj platí základní pohon vozu
 type SPohony = { typMotoru: TypMotoru; cenaOd: number; barvy: { pohony: { typMotoru: TypMotoru; cenaOd: number | null }[] | null }[] }

@@ -28,7 +28,7 @@ export default async function Page() {
                     {
                         "@type": "ItemList",
                         "@id": `${url(SEO.path)}#seznam`,
-                        itemListElement: modely.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: `Toyota ${m.nazev}`, url: url(cestaModelu(m.slug)) })),
+                        itemListElement: modely.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: `TOYOTA ${m.nazev}`, url: url(cestaModelu(m.slug)) })),
                     },
                 ]}
             />
@@ -38,14 +38,14 @@ export default async function Page() {
                         Modely a ceny
                     </Nadpis>
                     <p className="max-w-[60ch] text-[17px] leading-[1.45] md:text-xl">
-                        Modely Toyota, které najdete v našem online showroomu. Ceny jsou uvedené včetně DPH.
+                        Modely TOYOTA, které najdete v našem online showroomu. Ceny jsou uvedené včetně DPH.
                     </p>
                 </div>
                 <ul className="grid gap-3 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
                     {modely.map((m) => (
                         <li key={m.slug} className="flex">
                             <Link href={cestaModelu(m.slug)} className="group flex w-full flex-col border border-ink bg-panel">
-                                <Foto foto={m.vozy[0].foto} width={400} alt={`Toyota ${m.nazev}`} className="h-44 w-full" />
+                                <Foto foto={m.vozy[0].foto} width={400} alt={`TOYOTA ${m.nazev}`} className="h-44 w-full" />
                                 <span className="flex flex-1 items-center gap-4 border-t border-ink p-4">
                                     <span className="flex flex-1 flex-col gap-1.5">
                                         <h2 className="font-display text-xl font-extrabold uppercase leading-none tracking-[-0.02em]">{m.nazev}</h2>

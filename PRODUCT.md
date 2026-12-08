@@ -5,7 +5,7 @@
 brand
 
 ## Users
-Zákazníci Toyota Vysočina (T Vysočina s.r.o., Havlíčkův Brod) a okolí. Dva kontexty se stejnou váhou:
+Zákazníci TOYOTA Vysočina (T Vysočina s.r.o., Havlíčkův Brod) a okolí. Dva kontexty se stejnou váhou:
 - doma na mobilu nebo notebooku, kdy si člověk vybírá auto a chce ho vidět dřív, než přijede,
 - na dotykovém kiosku přímo v prodejně, kde si zákazník skládá auto spolu s prodejcem.
 

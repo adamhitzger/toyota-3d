@@ -97,7 +97,7 @@ export const VUZ_QUERY = defineQuery(/* groq */ `
     motorizace[]{ _key, pohon, cena, spotreba, emise },
     "video": video.asset->{ url, mimeType },
     "verzeModelu": *[_type == "vuz" && model._ref == ^.model._ref && kategorie == ^.kategorie && defined(slug.current)]
-      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd }
+      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd, typMotoru }
   }
 `)
 

@@ -136,7 +136,7 @@ export default function ScrollVideo({ children }: { children?: ReactNode }) {
                         muted
                         playsInline
                         preload="none"
-                        aria-label="Průlet showroomem Toyota Vysočina.cz"
+                        aria-label="Průlet showroomem TOYOTA Vysočina.cz"
                     />
                 </div>
                 <div className="absolute left-1/2 top-1/2 aspect-9/16 w-[max(100vw,56.25vh)] -translate-x-1/2 -translate-y-1/2 landscape:hidden">
@@ -148,7 +148,7 @@ export default function ScrollVideo({ children }: { children?: ReactNode }) {
                         muted
                         playsInline
                         preload="none"
-                        aria-label="Průlet showroomem Toyota Vysočina.cz"
+                        aria-label="Průlet showroomem TOYOTA Vysočina.cz"
                     /> 
                 </div>
                 {/* vrstva nad videem: data-intro zmizí se začátkem scrollu, data-reveal* se odkryjí,

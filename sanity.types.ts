@@ -597,7 +597,7 @@ export type MODELY_QUERY_RESULT = Array<{
 
 // Source: sanity/lib/queries.ts
 // Variable: VUZ_QUERY
-// Query: *[_type == "vuz" && slug.current == $slug][0]{    _id,    nazev,    verze,    "slug": slug.current,    "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },    kategorie,    cenaOd,    typMotoru,    varianty[]{      _key,      nazevBarvy,      "hex": barva.hex,      pohony[]{ typMotoru, cenaOd },      "foto": fotky[0]{   _key,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  hotspot,  crop },      "pocetFotek": count(fotky)    },    popis,    motorizace[]{ _key, pohon, cena, spotreba, emise },    "video": video.asset->{ url, mimeType },    "verzeModelu": *[_type == "vuz" && model._ref == ^.model._ref && kategorie == ^.kategorie && defined(slug.current)]      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd }  }
+// Query: *[_type == "vuz" && slug.current == $slug][0]{    _id,    nazev,    verze,    "slug": slug.current,    "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },    kategorie,    cenaOd,    typMotoru,    varianty[]{      _key,      nazevBarvy,      "hex": barva.hex,      pohony[]{ typMotoru, cenaOd },      "foto": fotky[0]{   _key,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  hotspot,  crop },      "pocetFotek": count(fotky)    },    popis,    motorizace[]{ _key, pohon, cena, spotreba, emise },    "video": video.asset->{ url, mimeType },    "verzeModelu": *[_type == "vuz" && model._ref == ^.model._ref && kategorie == ^.kategorie && defined(slug.current)]      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd, typMotoru }  }
 export type VUZ_QUERY_RESULT = {
   _id: string;
   nazev: string;
@@ -681,6 +681,13 @@ export type VUZ_QUERY_RESULT = {
     verze: string | null;
     slug: string;
     cenaOd: number;
+    typMotoru:
+      | "elektricky"
+      | "hybrid"
+      | "mild-hybrid"
+      | "plugin-hybrid"
+      | "spalovaci"
+      | "vodikovy";
   }>;
 } | null;
 
@@ -712,7 +719,7 @@ declare module "@sanity/client" {
     '\n  *[_type == "vuz" && defined(slug.current) && typMotoru == $typMotoru]\n    | order(cenaOd asc, nazev asc) { \n  _id,\n  nazev,\n  verze,\n  "slug": slug.current,\n  "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },\n  kategorie,\n  cenaOd,\n  typMotoru,\n  "foto": varianty[0].fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n },\n  "barvy": varianty[]{ _key, nazevBarvy, "hex": barva.hex, pohony[]{ typMotoru, cenaOd }, "foto": fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n } }\n }\n': VOZY_PODLE_POHONU_QUERY_RESULT;
     '\n  *[_type == "vuz" && defined(slug.current) && model._ref == $modelId && kategorie == $kategorie]\n    | order(cenaOd asc, nazev asc) { \n  _id,\n  nazev,\n  verze,\n  "slug": slug.current,\n  "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },\n  kategorie,\n  cenaOd,\n  typMotoru,\n  "foto": varianty[0].fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n },\n  "barvy": varianty[]{ _key, nazevBarvy, "hex": barva.hex, pohony[]{ typMotoru, cenaOd }, "foto": fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n } }\n }\n': VOZY_MODELU_QUERY_RESULT;
     '\n  *[_type == "model" && defined(slug.current)]{\n    _id,\n    nazev,\n    "slug": slug.current,\n    typyMotoru,\n    "vozy": *[_type == "vuz" && model._ref == ^._id && kategorie == $kategorie]\n      | order(cenaOd asc){ cenaOd, "foto": varianty[0].fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n } }\n  }[count(vozy) > 0]{\n    _id,\n    nazev,\n    slug,\n    "pocetVozu": count(vozy),\n    "cenaOd": vozy[0].cenaOd,\n    typyMotoru,\n    "foto": vozy[0].foto\n  } | order(nazev asc)\n': MODELY_QUERY_RESULT;
-    '\n  *[_type == "vuz" && slug.current == $slug][0]{\n    _id,\n    nazev,\n    verze,\n    "slug": slug.current,\n    "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },\n    kategorie,\n    cenaOd,\n    typMotoru,\n    varianty[]{\n      _key,\n      nazevBarvy,\n      "hex": barva.hex,\n      pohony[]{ typMotoru, cenaOd },\n      "foto": fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n },\n      "pocetFotek": count(fotky)\n    },\n    popis,\n    motorizace[]{ _key, pohon, cena, spotreba, emise },\n    "video": video.asset->{ url, mimeType },\n    "verzeModelu": *[_type == "vuz" && model._ref == ^.model._ref && kategorie == ^.kategorie && defined(slug.current)]\n      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd }\n  }\n': VUZ_QUERY_RESULT;
+    '\n  *[_type == "vuz" && slug.current == $slug][0]{\n    _id,\n    nazev,\n    verze,\n    "slug": slug.current,\n    "model": model->{ _id, nazev, "slug": slug.current, typyMotoru },\n    kategorie,\n    cenaOd,\n    typMotoru,\n    varianty[]{\n      _key,\n      nazevBarvy,\n      "hex": barva.hex,\n      pohony[]{ typMotoru, cenaOd },\n      "foto": fotky[0]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n },\n      "pocetFotek": count(fotky)\n    },\n    popis,\n    motorizace[]{ _key, pohon, cena, spotreba, emise },\n    "video": video.asset->{ url, mimeType },\n    "verzeModelu": *[_type == "vuz" && model._ref == ^.model._ref && kategorie == ^.kategorie && defined(slug.current)]\n      | order(cenaOd asc){ _id, nazev, verze, "slug": slug.current, cenaOd, typMotoru }\n  }\n': VUZ_QUERY_RESULT;
     '\n  *[_type == "vuz" && slug.current == $slug][0]\n    .varianty[_key == $variantaKey][0]\n    .fotky[1..-1]{ \n  _key,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  hotspot,\n  crop\n }\n': VARIANTA_FOTKY_QUERY_RESULT;
   }
 }

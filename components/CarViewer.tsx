@@ -27,7 +27,8 @@ export type Geometrie = { widthPct: number; groundY: number }
 // Kam na koberec posadit kola, v % plochy videa (blender/video/koberec_pozice_*.json; střed
 // koberce je 50 % / 49,6 %, kola bližšího boku stojí ~0,9 m blíž ke kameře, tedy níž).
 // Video na výšku má užší záběr (36 mm místo 24 mm, kamera o 0,6 m dál): 1 m ≈ 13,9 % šířky.
-const WIDE = { x: 50, y: 54.5, scale: 1 }
+// 2026-12-08: kamera na šířku na konci o 0,55 m výš → koberec o 9,4 % níž a o 2,5 % užší (dřív y 54.5, scale 1)
+const WIDE = { x: 50, y: 63.9, scale: 0.975 }
 const TALL = { x: 50, y: 51.8, scale: 13.9 / 10.1 }
 
 const src = (f: Fotka) => urlFor(f).width(typeof window !== "undefined" && window.innerWidth < 768 ? 1200 : 1800).auto("format").quality(80).url()
@@ -205,7 +206,7 @@ export default function CarViewer({
                 onPointerUp={onUp}
                 onPointerCancel={onUp}
             >
-                <canvas ref={canvas} role="img" aria-label={`Toyota ${nazev}, otočná fotka`} className="h-full w-full" />
+                <canvas ref={canvas} role="img" aria-label={`TOYOTA ${nazev}, otočná fotka`} className="h-full w-full" />
             </div>
         </div>
     )

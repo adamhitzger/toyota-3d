@@ -9,7 +9,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (VERCEL ? `https://
 export const INDEXOVAT = /^https:/.test(SITE_URL) && !new URL(SITE_URL).hostname.endsWith(".vercel.app")
 export const NAZEV_WEBU = `${FIRMA.znacka} · 3D showroom`
 export const POPIS_WEBU =
-    "Projděte si showroom TOYOTA Vysočina Vysočina.cz v Jihlavě online: nové, skladové i předváděcí vozy Toyota s cenami a poptávkou na jedno kliknutí."
+    "Projděte si showroom TOYOTA Vysočina.cz v Jihlavě online: nové, skladové i předváděcí vozy TOYOTA s cenami a poptávkou na jedno kliknutí."
 
 // OG obrázek 1200×630 (public/og.jpg). Stránky s vlastním openGraph ho musí uvést znovu,
 // Next z rodiče nedědí jen část objektu.
@@ -86,7 +86,7 @@ export const firmaLd = {
     image: `${SITE_URL}${OG_OBRAZEK.url}`,
     email: FIRMA.email,
     telephone: FIRMA.telefonProdej,
-    brand: { "@type": "Brand", name: "Toyota" },
+    brand: { "@type": "Brand", name: "TOYOTA" },
     address: {
         "@type": "PostalAddress",
         streetAddress: FIRMA.ulice,

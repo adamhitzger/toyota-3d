@@ -2,7 +2,7 @@
 // Ověřeno 25. 11. 2026: kontakty a hodiny toyota-jihlava.cz/kontakt, IČO a spisová značka ARES,
 // poloha z adresáře poboček toyotavysocina.cz. emailGdpr je obecný e-mail, zvláštní adresa není známá.
 export const FIRMA = {
-    znacka: "Toyota Vysočina.cz",
+    znacka: "TOYOTA Vysočina.cz",
     obchodniFirma: "T Vysočina s.r.o.",
     ico: "05369444",
     dic: "CZ05369444",
@@ -35,6 +35,6 @@ export const OTEVIRACI_DOBA = FIRMA.hodiny.map((h) => `${h.dny} ${cas(h.od)}–$
 
 export const ADRESA = `${FIRMA.ulice}, ${FIRMA.mesto}`
 // mapy hledají podle značky bez domény
-const dotaz = encodeURIComponent(`Toyota, ${ADRESA}`)
+const dotaz = encodeURIComponent(`TOYOTA, ${ADRESA}`)
 export const MAPA_NAVIGACE = `https://www.google.com/maps/dir/?api=1&destination=${dotaz}`
 export const MAPA_EMBED = `https://www.google.com/maps?q=${dotaz}&z=15&output=embed`

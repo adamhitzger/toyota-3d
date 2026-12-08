@@ -39,7 +39,7 @@ export default function Intro() {
 
                 <h1 className="mt-3 font-display text-[clamp(2.25rem,10.2vw,4rem)] font-black uppercase leading-[0.92] tracking-[-0.035em] md:mt-5 md:text-[clamp(4rem,7.6vw,8.5rem)]">
                     <span className="-mt-[0.14em] block overflow-hidden pb-[0.04em] pt-[0.14em]">
-                        <span style={poradi(1)} className="intro-radek block">Toyota</span>
+                        <span style={poradi(1)} className="intro-radek block">TOYOTA</span>
                     </span>
                     <span className="-mt-[0.14em] block overflow-hidden pb-[0.04em] pt-[0.14em]">
                         <span style={poradi(2)} className="intro-radek block normal-case">Vysočina.cz</span>
@@ -56,7 +56,7 @@ export default function Intro() {
                     </span>
                 </p>
                 <p style={poradi(5)} className="intro-in mt-3 max-w-[38ch] font-body text-base leading-snug text-on-ink md:mt-4 md:text-xl">
-                    Ihned k odběru, bez čekání na výrobu. Vítejte v Toyota showroomu, projděte si ho online.
+                    Ihned k odběru, bez čekání na výrobu. Vítejte v TOYOTA showroomu, projděte si ho online.
                 </p>
 
                 <dl style={poradi(6)} className="intro-in mt-4 flex flex-col gap-1.5 font-body text-[15px] text-on-ink-2 md:mt-6 md:gap-4 md:text-lg">

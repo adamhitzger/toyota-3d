@@ -99,9 +99,39 @@ export default function OvladaniVozu({
     onModely: () => void
     onNabidka: () => void
 }) {
-    const vyberVerze = (vyska: string, roztahnout: boolean) => (
-        <div role="radiogroup" aria-label="Verze" className={`flex ${roztahnout ? "h-full w-full" : "border border-ink"}`}>
-            {verze.map((v, i) => {
+    // Model s elektrickými i spalovacími verzemi (Proace City Verso: Business, Family, VIP v obou)
+    // má výbavy rozdělené podle pohonu, jinak by se stejné názvy opakovaly vedle sebe.
+    const skupiny = verze.reduce<{ typ: TypMotoru; verze: Verze[] }[]>((acc, v) => {
+        const s = acc.find((x) => x.typ === v.typMotoru)
+        if (s) s.verze.push(v)
+        else acc.push({ typ: v.typMotoru, verze: [v] })
+        return acc
+    }, [])
+    const vyberVerze = (vyska: string, roztahnout: boolean) =>
+        skupiny.length < 2 ? (
+            tlacitkaVerzi(verze, vyska, roztahnout, "Verze")
+        ) : roztahnout ? (
+            <div className="flex h-full w-full flex-col">
+                {skupiny.map((s, i) => (
+                    <div key={s.typ} className={`flex flex-1 md:min-h-10 ${i > 0 ? "border-t border-ink" : ""}`}>
+                        <span className={`flex w-[76px] shrink-0 items-center border-r border-ink px-3 text-[10px] text-ink-2 ${mono}`}>{nazevPohonu(s.typ)}</span>
+                        {tlacitkaVerzi(s.verze, vyska, true, `Verze ${nazevPohonu(s.typ)}`)}
+                    </div>
+                ))}
+            </div>
+        ) : (
+            <div className="flex items-center gap-4">
+                {skupiny.map((s) => (
+                    <div key={s.typ} className="flex items-center gap-2">
+                        <span className={`text-[11px] text-ink-2 ${mono}`}>{nazevPohonu(s.typ)}</span>
+                        {tlacitkaVerzi(s.verze, vyska, false, `Verze ${nazevPohonu(s.typ)}`)}
+                    </div>
+                ))}
+            </div>
+        )
+    const tlacitkaVerzi = (seznam: Verze[], vyska: string, roztahnout: boolean, popisek: string) => (
+        <div role="radiogroup" aria-label={popisek} className={`flex ${roztahnout ? "h-full w-full" : "border border-ink"}`}>
+            {seznam.map((v, i) => {
                 const aktivni = v.slug === slug
                 return (
                     <button
@@ -181,7 +211,7 @@ export default function OvladaniVozu({
                     </button>
                     {verze.length > 1 && (
                         <div className="flex min-h-16 items-center gap-2 border-l border-ink px-4">
-                            <span className={`text-[11px] text-ink-2 ${mono}`}>Verze</span>
+                            {skupiny.length < 2 && <span className={`text-[11px] text-ink-2 ${mono}`}>Verze</span>}
                             {vyberVerze("h-9", false)}
                         </div>
                     )}
